@@ -331,6 +331,18 @@ Run M-x ms-recompile-packages to see which files fail."
         ns-pop-up-frames nil) ; reuse existing frames whenever possible
 )
 
+;; Loading these on first use costs 0.1 to 0.3 s: the first note of a session,
+;; the first buffer switch, the first action menu.  Load them while Emacs is
+;; idle instead, one group at a time so that a key pressed meanwhile waits for
+;; at most one of them.  Libraries with global side effects do not belong here.
+(dolist (group '((2 org org-indent cdlatex)
+                 (4 consult)
+                 (6 embark embark-consult)))
+  (run-with-idle-timer (car group) nil
+                       (lambda (libraries)
+                         (dolist (library libraries) (require library nil t)))
+                       (cdr group)))
+
 (provide 'init-basic)
 #+end_src
 
@@ -392,7 +404,6 @@ Run M-x ms-recompile-packages to see which files fail."
                 (delq nil (list (executable-find "mpv") opener))))
             (".*" ,opener))))
   (setq dired-auto-revert-buffer #'dired-directory-changed-p)
-  (setq dired-make-directory-clickable t) ; Emacs 29.1
   (setq dired-free-space nil) ; Emacs 29.1
   (setq dired-mouse-drag-files t) ; Emacs 29.1
   (add-hook 'dired-mode-hook #'dired-hide-details-mode))
@@ -412,10 +423,7 @@ Run M-x ms-recompile-packages to see which files fail."
   :ensure nil
   :after dired
   :bind (:map dired-mode-map
-	      ("I" . dired-do-info))
-  :config
-  (setq dired-clean-up-buffers-too t)
-  (setq dired-clean-confirm-killing-deleted-buffers t))
+	      ("I" . dired-do-info)))
 
 (use-package dired-subtree
   :ensure t
@@ -446,8 +454,7 @@ Run M-x ms-recompile-packages to see which files fail."
   :ensure nil
   :defer t
   :config
-  (setq wdired-allow-to-change-permissions t)
-  (setq wdired-create-parent-directories t))
+  (setq wdired-allow-to-change-permissions t))
 
 (use-package image-dired
   :ensure nil
@@ -483,7 +490,6 @@ Run M-x ms-recompile-packages to see which files fail."
   :init
   (setq ibuffer-expert t)
   (setq ibuffer-display-summary nil)
-  (setq ibuffer-use-other-window nil)
   (setq ibuffer-show-empty-filter-groups nil)
   (setq ibuffer-movement-cycle nil)
   (setq ibuffer-default-sorting-mode 'filename/process)
@@ -942,7 +948,8 @@ The next sunrise or sunset event restores automatic switching."
 
 ;;; Icons
 (use-package nerd-icons
-  :ensure t)
+  :ensure t
+  :defer t)
 
 (use-package nerd-icons-dired
   :ensure t
@@ -1117,11 +1124,8 @@ spell checking section of emacs-init.org."
     ("C-c ! n" . flymake-goto-next-error)
     ("C-c ! p" . flymake-goto-prev-error))
   :config
-  (setq flymake-fringe-indicator-position 'left-fringe)
   (setq flymake-suppress-zero-counters t)
   (setq flymake-no-changes-timeout nil)
-  (setq flymake-start-on-flymake-mode t)
-  (setq flymake-start-on-save-buffer t)
   (setq flymake-wrap-around nil)
   (setq flymake-mode-line-format
         '("" flymake-mode-line-exception flymake-mode-line-counters))
@@ -1399,10 +1403,7 @@ a different document."
    (prog-mode . ms/prog-mode-sentence-spacing))
   :config
   (setq sentence-end-double-space nil)
-  (setq sentence-end-without-period nil)
-  (setq colon-double-space nil)
-  (setq use-hard-newlines nil)
-  (setq adaptive-fill-mode t))
+  (setq use-hard-newlines nil))
 
 (provide 'init-lang)
 #+end_src
@@ -1493,18 +1494,13 @@ rooted at whatever directory it happens to sit in."
                 rust-mode-hook rust-ts-mode-hook))
   (add-hook hook #'ms/eglot-server-formatting-off))
 
-;; Keep ty as Python's semantic server.  Ruff adds lint diagnostics through
-;; Flymake and formats Python buffers on save without competing for Eglot.
-;; No `:after eglot': Eglot is first loaded by `eglot-ensure' from inside
-;; `python-mode-hook', and a function added to a hook while that hook is
-;; running is not seen until the next buffer -- so the first Python file of
-;; the session opened without any Ruff diagnostics.
 ;; Latency, in the order it is paid: the events buffer records every
 ;; message in both directions and costs the most; progress reports and
 ;; code-action probing redraw while typing; a server left running after its
 ;; last buffer is gone keeps a process per project.
 (use-package eglot
   :ensure nil
+  :defer t
   :custom
   (eglot-events-buffer-config '(:size 0 :format full))
   (eglot-report-progress nil)
@@ -1517,6 +1513,12 @@ rooted at whatever directory it happens to sit in."
   ;; the project.
   (eglot-extend-to-xref t))
 
+;; Keep ty as Python's semantic server.  Ruff adds lint diagnostics through
+;; Flymake and formats Python buffers on save without competing for Eglot.
+;; No `:after eglot': Eglot is first loaded by `eglot-ensure' from inside
+;; `python-mode-hook', and a function added to a hook while that hook is
+;; running is not seen until the next buffer -- so the first Python file of
+;; the session opened without any Ruff diagnostics.
 (use-package flymake-ruff
   :ensure t
   :hook ((python-mode python-ts-mode) . flymake-ruff-load))
@@ -1806,7 +1808,6 @@ rooted at whatever directory it happens to sit in."
   :ensure nil
   :commands (calendar)
   :config
-  (setq calendar-mark-diary-entries-flag nil)
   (setq calendar-mark-holidays-flag t)
   (setq calendar-mode-line-format nil)
   (setq calendar-time-display-form
@@ -1822,12 +1823,10 @@ rooted at whatever directory it happens to sit in."
 ;; Appt
 (use-package appt
   :ensure nil
-  :demand t
+  :defer t
   :config
   (setq appt-display-diary nil
         appt-display-format nil
-        appt-display-mode-line t
-        appt-display-interval 3
         appt-audible nil)
   ;; Reminders are NOT started at startup: `org-agenda' has to be loaded,
   ;; which pulls in Org itself, and every agenda file scanned before the
@@ -1872,9 +1871,6 @@ rooted at whatever directory it happens to sit in."
     ("s" . org-narrow-to-subtree))
   :config
   (setq org-ellipsis " ▾")
-  (setq org-adapt-indentation nil)
-  (setq org-special-ctrl-a/e nil)
-  (setq org-special-ctrl-k nil)
   (setq org-M-RET-may-split-line '((default . nil)))
   (setq org-hide-emphasis-markers t)
   (setq org-hide-macro-markers nil)
@@ -1890,7 +1886,6 @@ rooted at whatever directory it happens to sit in."
           ("X" . "export")
           ("q" . "quote")))
   (setq org-fold-catch-invisible-edits 'show)
-  (setq org-return-follows-link nil)
   (setq org-loop-over-headlines-in-active-region 'start-level)
   ;; Org's default pulls in eleven `ol-' link modules -- bbdb, gnus, irc,
   ;; mhe, rmail, w3m and the rest -- the first time any Org buffer opens,
@@ -1946,7 +1941,6 @@ rooted at whatever directory it happens to sit in."
   (setq org-agenda-files
         (mapcar (lambda (name) (expand-file-name name org-directory))
                 '("inbox.org" "notes.org" "projects.org")))
-  (setq org-reverse-note-order nil)
   (setq org-todo-keywords
         '((sequence "TODO(t)" "NEXT(n)" "WAITING(w@/!)" "|" "DONE(d!)" "CANCELLED(c@)")))
   (setq org-fontify-done-headline nil)
@@ -1973,7 +1967,6 @@ rooted at whatever directory it happens to sit in."
   :config
   (setq org-log-done 'time)
   (setq org-log-into-drawer t)
-  (setq org-log-note-clock-out nil)
   (setq org-log-redeadline 'time)
   (setq org-log-reschedule 'time))
 
@@ -1982,8 +1975,6 @@ rooted at whatever directory it happens to sit in."
   :ensure nil
   :defer t
   :config
-  (setq org-link-context-for-files t)
-  (setq org-link-keep-stored-after-insertion nil)
   (setq org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
   ;; A reference manager's item links look like zotero://select/...  Org
   ;; only follows a scheme it has a link type for; without one it reads the
@@ -2001,9 +1992,7 @@ rooted at whatever directory it happens to sit in."
   (setq org-confirm-babel-evaluate t)
   (setq org-src-window-setup 'current-window)
   (setq org-edit-src-persistent-message nil)
-  (setq org-src-fontify-natively t)
   (setq org-src-preserve-indentation t)
-  (setq org-src-tab-acts-natively t)
   ;; Renamed in Org 9.8.  Emacs 31 ships 9.8, Emacs 30 still ships 9.7 where
   ;; only the old name exists.  On 9.8 the old name survives as an alias, so
   ;; setting it works there too but warns when byte-compiling.
@@ -2075,12 +2064,9 @@ rooted at whatever directory it happens to sit in."
       (add-to-list 'org-latex-classes
                    `("msheet-sections" ,(funcall preamble "msheet")
                      ,@sections))))
-  (setq org-export-with-toc t)
   (setq org-export-headline-levels 8)
-  (setq org-export-dispatch-use-expert-ui nil)
   (setq org-html-htmlize-output-type nil)
-  (setq org-html-head-include-default-style nil)
-  (setq org-html-head-include-scripts nil))
+  (setq org-html-head-include-default-style nil))
 
 ;;; capture
 (use-package org-capture
@@ -2164,17 +2150,9 @@ rooted at whatever directory it happens to sit in."
   ;; temporary file behind on each session.
   (setq org-default-notes-file (ms-paths-cache-file "org-default-notes.org"))
   ;; `org-agenda-files' is set with the refile targets in the Org block.
-  (setq org-agenda-span 'week)
-  (setq org-agenda-start-on-weekday 1)
   (setq org-agenda-confirm-kill t)
-  (setq org-agenda-show-all-dates t)
   (setq org-agenda-show-outline-path nil)
   (setq org-agenda-window-setup 'current-window)
-  (setq org-agenda-skip-comment-trees t)
-  (setq org-agenda-menu-show-matcher t)
-  (setq org-agenda-menu-two-columns nil)
-  (setq org-agenda-sticky nil)
-  (setq org-agenda-custom-commands-contexts nil)
   (setq org-agenda-custom-commands
         '(("g" "Getting Things Done (GTD)"
          ((agenda ""
@@ -2229,10 +2207,6 @@ rooted at whatever directory it happens to sit in."
           ;; is left untouched until that decision is made.
           ("p" "List all active project-related tasks"
            tags "+LEVEL=3+TODO=\"NEXT\"")))
-  (setq org-agenda-max-entries nil)
-  (setq org-agenda-max-todos nil)
-  (setq org-agenda-max-tags nil)
-  (setq org-agenda-max-effort nil)
 
 ;;;; General agenda view options
   (setq org-agenda-prefix-format
@@ -2246,60 +2220,26 @@ rooted at whatever directory it happens to sit in."
           (tags priority-down category-keep)
           (search category-keep)))
   (setq org-agenda-remove-times-when-in-prefix nil)
-  (setq org-agenda-remove-timeranges-from-blocks nil)
   (setq org-agenda-block-separator ?—)
 
 ;;;; Agenda marks
   (setq org-agenda-bulk-mark-char "#")
-  (setq org-agenda-persistent-marks nil)
 
 ;;;; Agenda diary entries
-  (setq org-agenda-insert-diary-strategy 'date-tree)
-  (setq org-agenda-insert-diary-extract-time nil)
-  (setq org-agenda-include-diary nil)
   (setq diary-file (ms-paths-cache-file "diary")) ;send it to oblivion
-  (setq org-agenda-diary-file 'diary-file)
 
 ;;;; Agenda follow mode
-  (setq org-agenda-start-with-follow-mode nil)
   (setq org-agenda-follow-indirect t)
 
-;;;; Agenda multi-item tasks
-  (setq org-agenda-dim-blocked-tasks t)
-  (setq org-agenda-todo-list-sublevels t)
-
-;;;; Agenda filters and restricted views
-  (setq org-agenda-persistent-filter nil)
-  (setq org-agenda-restriction-lock-highlight-subtree t)
-
 ;;;; Agenda items with deadline and scheduled timestamps
-  (setq org-agenda-include-deadlines t)
   (setq org-deadline-warning-days 7)
-  (setq org-agenda-skip-scheduled-if-done nil)
   (setq org-agenda-skip-scheduled-if-deadline-is-shown t)
   (setq org-agenda-skip-timestamp-if-deadline-is-shown t)
-  (setq org-agenda-skip-deadline-if-done nil)
   (setq org-agenda-skip-deadline-prewarning-if-scheduled 1)
-  (setq org-agenda-skip-scheduled-delay-if-deadline nil)
-  (setq org-agenda-skip-additional-timestamps-same-entry nil)
-  (setq org-agenda-skip-timestamp-if-done nil)
   (setq org-scheduled-past-days 365)
   (setq org-deadline-past-days 365)
-  (setq org-agenda-move-date-from-past-immediately-to-today t)
-  (setq org-agenda-show-future-repeats t)
-  (setq org-agenda-prefer-last-repeat nil)
-  (setq org-agenda-timerange-leaders
-        '("" "(%d/%d): "))
-  (setq org-agenda-scheduled-leaders
-        '("Scheduled: " "Sched.%2dx: "))
-  (setq org-agenda-inactive-leader "[")
-  (setq org-agenda-deadline-leaders
-        '("Deadline:  " "In %3d d.: " "%2d d. ago: "))
   ;; Time grid
   (setq org-agenda-time-leading-zero t)
-  (setq org-agenda-timegrid-use-ampm nil)
-  (setq org-agenda-use-time-grid t)
-  (setq org-agenda-show-current-time-in-grid t)
   (setq org-agenda-current-time-string (concat "Now " (make-string 70 ?_)))
   (setq org-agenda-time-grid
         '((daily today require-timed)
@@ -2307,7 +2247,6 @@ rooted at whatever directory it happens to sit in."
             1100 1200 1300 1400 1500 1600
             1700 1800 1900 2000 2100 2200)
           "" ""))
-  (setq org-agenda-default-appointment-duration nil)
 
 ;;;; Agenda global to-do list
   (setq org-agenda-todo-ignore-with-date t)
@@ -2315,14 +2254,9 @@ rooted at whatever directory it happens to sit in."
   (setq org-agenda-todo-ignore-scheduled t)
   (setq org-agenda-todo-ignore-deadlines t)
   (setq org-agenda-todo-ignore-time-comparison-use-seconds t)
-  (setq org-agenda-tags-todo-honor-ignore-options nil)
 
 ;;;; Agenda tagged items
   (setq org-agenda-show-inherited-tags nil)
-  (setq org-agenda-use-tag-inheritance
-        '(todo search agenda))
-  (setq org-agenda-hide-tags-regexp nil)
-  (setq org-agenda-remove-tags nil)
   (setq org-agenda-tags-column -100)
 
   ;; Last, so the first appointment refresh sees the settings above.  See

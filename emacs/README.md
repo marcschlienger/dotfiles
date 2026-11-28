@@ -292,6 +292,19 @@ become more important than automatically picking up parser updates.
   become important.
 - Heavy packages should remain command- or hook-driven. Magit is deferred,
   and the same rule should be applied to future additions.
+- A `use-package` form that has only `:custom` or `:config` still loads its
+  package at startup: neither keyword defers. Give it `:defer t`, or a
+  `:hook`, `:bind`, `:commands` or `:mode`. A package that is deferred this
+  way still gets its `:custom` values, which are applied when it loads.
+- Org, Consult and Embark are loaded while Emacs is idle, two, four and six
+  seconds after the last input, one group at a time, so the first note, buffer
+  switch and action menu of a session do not pay for loading them. Only a
+  library with no global side effects belongs in that list: loading Magit
+  turns on global modes.
+- A setting is written only where it differs from the default, or where the
+  pin records a deliberate choice: a security setting, a file format, or a
+  value with a comment. Before dropping a pin that equals the default, check
+  the default in the oldest Emacs this configuration has to run on as well.
 - `all-the-icons` was unused and has been removed; `nerd-icons` is the active
   icon package.
 

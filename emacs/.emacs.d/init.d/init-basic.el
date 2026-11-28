@@ -139,4 +139,16 @@
         ns-pop-up-frames nil) ; reuse existing frames whenever possible
 )
 
+;; Loading these on first use costs 0.1 to 0.3 s: the first note of a session,
+;; the first buffer switch, the first action menu.  Load them while Emacs is
+;; idle instead, one group at a time so that a key pressed meanwhile waits for
+;; at most one of them.  Libraries with global side effects do not belong here.
+(dolist (group '((2 org org-indent cdlatex)
+                 (4 consult)
+                 (6 embark embark-consult)))
+  (run-with-idle-timer (car group) nil
+                       (lambda (libraries)
+                         (dolist (library libraries) (require library nil t)))
+                       (cdr group)))
+
 (provide 'init-basic)

@@ -81,18 +81,13 @@ rooted at whatever directory it happens to sit in."
                 rust-mode-hook rust-ts-mode-hook))
   (add-hook hook #'ms/eglot-server-formatting-off))
 
-;; Keep ty as Python's semantic server.  Ruff adds lint diagnostics through
-;; Flymake and formats Python buffers on save without competing for Eglot.
-;; No `:after eglot': Eglot is first loaded by `eglot-ensure' from inside
-;; `python-mode-hook', and a function added to a hook while that hook is
-;; running is not seen until the next buffer -- so the first Python file of
-;; the session opened without any Ruff diagnostics.
 ;; Latency, in the order it is paid: the events buffer records every
 ;; message in both directions and costs the most; progress reports and
 ;; code-action probing redraw while typing; a server left running after its
 ;; last buffer is gone keeps a process per project.
 (use-package eglot
   :ensure nil
+  :defer t
   :custom
   (eglot-events-buffer-config '(:size 0 :format full))
   (eglot-report-progress nil)
@@ -105,6 +100,12 @@ rooted at whatever directory it happens to sit in."
   ;; the project.
   (eglot-extend-to-xref t))
 
+;; Keep ty as Python's semantic server.  Ruff adds lint diagnostics through
+;; Flymake and formats Python buffers on save without competing for Eglot.
+;; No `:after eglot': Eglot is first loaded by `eglot-ensure' from inside
+;; `python-mode-hook', and a function added to a hook while that hook is
+;; running is not seen until the next buffer -- so the first Python file of
+;; the session opened without any Ruff diagnostics.
 (use-package flymake-ruff
   :ensure t
   :hook ((python-mode python-ts-mode) . flymake-ruff-load))
