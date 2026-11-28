@@ -8,7 +8,6 @@
   :ensure nil
   :commands (calendar)
   :config
-  (setq calendar-mark-diary-entries-flag nil)
   (setq calendar-mark-holidays-flag t)
   (setq calendar-mode-line-format nil)
   (setq calendar-time-display-form
@@ -24,12 +23,10 @@
 ;; Appt
 (use-package appt
   :ensure nil
-  :demand t
+  :defer t
   :config
   (setq appt-display-diary nil
         appt-display-format nil
-        appt-display-mode-line t
-        appt-display-interval 3
         appt-audible nil)
   ;; Reminders are NOT started at startup: `org-agenda' has to be loaded,
   ;; which pulls in Org itself, and every agenda file scanned before the
@@ -74,9 +71,6 @@
     ("s" . org-narrow-to-subtree))
   :config
   (setq org-ellipsis " ▾")
-  (setq org-adapt-indentation nil)
-  (setq org-special-ctrl-a/e nil)
-  (setq org-special-ctrl-k nil)
   (setq org-M-RET-may-split-line '((default . nil)))
   (setq org-hide-emphasis-markers t)
   (setq org-hide-macro-markers nil)
@@ -92,7 +86,6 @@
           ("X" . "export")
           ("q" . "quote")))
   (setq org-fold-catch-invisible-edits 'show)
-  (setq org-return-follows-link nil)
   (setq org-loop-over-headlines-in-active-region 'start-level)
   ;; Org's default pulls in eleven `ol-' link modules -- bbdb, gnus, irc,
   ;; mhe, rmail, w3m and the rest -- the first time any Org buffer opens,
@@ -148,7 +141,6 @@
   (setq org-agenda-files
         (mapcar (lambda (name) (expand-file-name name org-directory))
                 '("inbox.org" "notes.org" "projects.org")))
-  (setq org-reverse-note-order nil)
   (setq org-todo-keywords
         '((sequence "TODO(t)" "NEXT(n)" "WAITING(w@/!)" "|" "DONE(d!)" "CANCELLED(c@)")))
   (setq org-fontify-done-headline nil)
@@ -175,7 +167,6 @@
   :config
   (setq org-log-done 'time)
   (setq org-log-into-drawer t)
-  (setq org-log-note-clock-out nil)
   (setq org-log-redeadline 'time)
   (setq org-log-reschedule 'time))
 
@@ -184,8 +175,6 @@
   :ensure nil
   :defer t
   :config
-  (setq org-link-context-for-files t)
-  (setq org-link-keep-stored-after-insertion nil)
   (setq org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
   ;; A reference manager's item links look like zotero://select/...  Org
   ;; only follows a scheme it has a link type for; without one it reads the
@@ -203,9 +192,7 @@
   (setq org-confirm-babel-evaluate t)
   (setq org-src-window-setup 'current-window)
   (setq org-edit-src-persistent-message nil)
-  (setq org-src-fontify-natively t)
   (setq org-src-preserve-indentation t)
-  (setq org-src-tab-acts-natively t)
   ;; Renamed in Org 9.8.  Emacs 31 ships 9.8, Emacs 30 still ships 9.7 where
   ;; only the old name exists.  On 9.8 the old name survives as an alias, so
   ;; setting it works there too but warns when byte-compiling.
@@ -277,12 +264,9 @@
       (add-to-list 'org-latex-classes
                    `("msheet-sections" ,(funcall preamble "msheet")
                      ,@sections))))
-  (setq org-export-with-toc t)
   (setq org-export-headline-levels 8)
-  (setq org-export-dispatch-use-expert-ui nil)
   (setq org-html-htmlize-output-type nil)
-  (setq org-html-head-include-default-style nil)
-  (setq org-html-head-include-scripts nil))
+  (setq org-html-head-include-default-style nil))
 
 ;;; capture
 (use-package org-capture
@@ -366,17 +350,9 @@
   ;; temporary file behind on each session.
   (setq org-default-notes-file (ms-paths-cache-file "org-default-notes.org"))
   ;; `org-agenda-files' is set with the refile targets in the Org block.
-  (setq org-agenda-span 'week)
-  (setq org-agenda-start-on-weekday 1)
   (setq org-agenda-confirm-kill t)
-  (setq org-agenda-show-all-dates t)
   (setq org-agenda-show-outline-path nil)
   (setq org-agenda-window-setup 'current-window)
-  (setq org-agenda-skip-comment-trees t)
-  (setq org-agenda-menu-show-matcher t)
-  (setq org-agenda-menu-two-columns nil)
-  (setq org-agenda-sticky nil)
-  (setq org-agenda-custom-commands-contexts nil)
   (setq org-agenda-custom-commands
         '(("g" "Getting Things Done (GTD)"
          ((agenda ""
@@ -431,10 +407,6 @@
           ;; is left untouched until that decision is made.
           ("p" "List all active project-related tasks"
            tags "+LEVEL=3+TODO=\"NEXT\"")))
-  (setq org-agenda-max-entries nil)
-  (setq org-agenda-max-todos nil)
-  (setq org-agenda-max-tags nil)
-  (setq org-agenda-max-effort nil)
 
 ;;;; General agenda view options
   (setq org-agenda-prefix-format
@@ -448,60 +420,26 @@
           (tags priority-down category-keep)
           (search category-keep)))
   (setq org-agenda-remove-times-when-in-prefix nil)
-  (setq org-agenda-remove-timeranges-from-blocks nil)
   (setq org-agenda-block-separator ?—)
 
 ;;;; Agenda marks
   (setq org-agenda-bulk-mark-char "#")
-  (setq org-agenda-persistent-marks nil)
 
 ;;;; Agenda diary entries
-  (setq org-agenda-insert-diary-strategy 'date-tree)
-  (setq org-agenda-insert-diary-extract-time nil)
-  (setq org-agenda-include-diary nil)
   (setq diary-file (ms-paths-cache-file "diary")) ;send it to oblivion
-  (setq org-agenda-diary-file 'diary-file)
 
 ;;;; Agenda follow mode
-  (setq org-agenda-start-with-follow-mode nil)
   (setq org-agenda-follow-indirect t)
 
-;;;; Agenda multi-item tasks
-  (setq org-agenda-dim-blocked-tasks t)
-  (setq org-agenda-todo-list-sublevels t)
-
-;;;; Agenda filters and restricted views
-  (setq org-agenda-persistent-filter nil)
-  (setq org-agenda-restriction-lock-highlight-subtree t)
-
 ;;;; Agenda items with deadline and scheduled timestamps
-  (setq org-agenda-include-deadlines t)
   (setq org-deadline-warning-days 7)
-  (setq org-agenda-skip-scheduled-if-done nil)
   (setq org-agenda-skip-scheduled-if-deadline-is-shown t)
   (setq org-agenda-skip-timestamp-if-deadline-is-shown t)
-  (setq org-agenda-skip-deadline-if-done nil)
   (setq org-agenda-skip-deadline-prewarning-if-scheduled 1)
-  (setq org-agenda-skip-scheduled-delay-if-deadline nil)
-  (setq org-agenda-skip-additional-timestamps-same-entry nil)
-  (setq org-agenda-skip-timestamp-if-done nil)
   (setq org-scheduled-past-days 365)
   (setq org-deadline-past-days 365)
-  (setq org-agenda-move-date-from-past-immediately-to-today t)
-  (setq org-agenda-show-future-repeats t)
-  (setq org-agenda-prefer-last-repeat nil)
-  (setq org-agenda-timerange-leaders
-        '("" "(%d/%d): "))
-  (setq org-agenda-scheduled-leaders
-        '("Scheduled: " "Sched.%2dx: "))
-  (setq org-agenda-inactive-leader "[")
-  (setq org-agenda-deadline-leaders
-        '("Deadline:  " "In %3d d.: " "%2d d. ago: "))
   ;; Time grid
   (setq org-agenda-time-leading-zero t)
-  (setq org-agenda-timegrid-use-ampm nil)
-  (setq org-agenda-use-time-grid t)
-  (setq org-agenda-show-current-time-in-grid t)
   (setq org-agenda-current-time-string (concat "Now " (make-string 70 ?_)))
   (setq org-agenda-time-grid
         '((daily today require-timed)
@@ -509,7 +447,6 @@
             1100 1200 1300 1400 1500 1600
             1700 1800 1900 2000 2100 2200)
           "" ""))
-  (setq org-agenda-default-appointment-duration nil)
 
 ;;;; Agenda global to-do list
   (setq org-agenda-todo-ignore-with-date t)
@@ -517,14 +454,9 @@
   (setq org-agenda-todo-ignore-scheduled t)
   (setq org-agenda-todo-ignore-deadlines t)
   (setq org-agenda-todo-ignore-time-comparison-use-seconds t)
-  (setq org-agenda-tags-todo-honor-ignore-options nil)
 
 ;;;; Agenda tagged items
   (setq org-agenda-show-inherited-tags nil)
-  (setq org-agenda-use-tag-inheritance
-        '(todo search agenda))
-  (setq org-agenda-hide-tags-regexp nil)
-  (setq org-agenda-remove-tags nil)
   (setq org-agenda-tags-column -100)
 
   ;; Last, so the first appointment refresh sees the settings above.  See

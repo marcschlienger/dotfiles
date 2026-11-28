@@ -32,7 +32,6 @@
                 (delq nil (list (executable-find "mpv") opener))))
             (".*" ,opener))))
   (setq dired-auto-revert-buffer #'dired-directory-changed-p)
-  (setq dired-make-directory-clickable t) ; Emacs 29.1
   (setq dired-free-space nil) ; Emacs 29.1
   (setq dired-mouse-drag-files t) ; Emacs 29.1
   (add-hook 'dired-mode-hook #'dired-hide-details-mode))
@@ -52,10 +51,7 @@
   :ensure nil
   :after dired
   :bind (:map dired-mode-map
-	      ("I" . dired-do-info))
-  :config
-  (setq dired-clean-up-buffers-too t)
-  (setq dired-clean-confirm-killing-deleted-buffers t))
+	      ("I" . dired-do-info)))
 
 (use-package dired-subtree
   :ensure t
@@ -86,8 +82,7 @@
   :ensure nil
   :defer t
   :config
-  (setq wdired-allow-to-change-permissions t)
-  (setq wdired-create-parent-directories t))
+  (setq wdired-allow-to-change-permissions t))
 
 (use-package image-dired
   :ensure nil
@@ -123,7 +118,6 @@
   :init
   (setq ibuffer-expert t)
   (setq ibuffer-display-summary nil)
-  (setq ibuffer-use-other-window nil)
   (setq ibuffer-show-empty-filter-groups nil)
   (setq ibuffer-movement-cycle nil)
   (setq ibuffer-default-sorting-mode 'filename/process)
