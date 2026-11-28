@@ -1,0 +1,78 @@
+#!/bin/sh
+# Tangle .emacs.d/emacs-init.org into the .el files it generates.
+#
+#   tangle           write the generated files in place
+#   tangle --check   write nothing; fail if a generated file differs from
+#                    what the Org source produces, or has unbalanced parentheses
+#
+# Set EMACS to use a binary other than `emacs'.
+
+set -eu
+
+emacs=${EMACS:-emacs}
+root=$(cd "$(dirname "$0")" && pwd)/.emacs.d
+org_file='emacs-init.org'
+
+mode='write'
+case "${1:-}" in
+  '') ;;
+  --check) mode='check' ;;
+  *) echo "usage: $0 [--check]" >&2; exit 2 ;;
+esac
+
+# Tangle $org_file in directory $1 and print the generated files, one per
+# line, relative to that directory.
+tangle_in() {
+  (cd "$1" && "$emacs" -Q --batch \
+     --eval '(require (quote ob-tangle))' \
+     --eval "(dolist (file (org-babel-tangle-file \"$org_file\"))
+               (princ (concat (file-relative-name file) \"\\n\")))" 2>/dev/null)
+}
+
+# Print each file named on the command line whose parentheses do not balance.
+unbalanced() {
+  "$emacs" -Q --batch --eval '
+    (let ((files command-line-args-left))
+      (setq command-line-args-left nil)
+      (dolist (file files)
+        (with-temp-buffer
+          (insert-file-contents file)
+          (emacs-lisp-mode)
+          (condition-case nil (check-parens)
+            (error (princ (concat file "\n")))))))' "$@" 2>/dev/null
+}
+
+if [ "$mode" = write ]; then
+  generated=$(tangle_in "$root") || { echo "tangle failed" >&2; exit 2; }
+  # Names come from our own tangle output and contain no whitespace.
+  # shellcheck disable=SC2086
+  bad=$(cd "$root" && unbalanced $generated)
+  if [ -n "$bad" ]; then
+    echo "unbalanced parentheses in:" >&2; echo "$bad" >&2; exit 1
+  fi
+  echo "tangled: $(echo "$generated" | wc -l | tr -d ' ') files"
+  exit 0
+fi
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+cp "$root/$org_file" "$scratch/$org_file"
+generated=$(tangle_in "$scratch") || { echo "tangle failed" >&2; exit 2; }
+
+status=0
+for file in $generated; do
+  if [ ! -f "$root/$file" ]; then
+    echo "missing: $file"; status=1
+  elif ! cmp -s "$scratch/$file" "$root/$file"; then
+    echo "differs: $file"; status=1
+  fi
+done
+# shellcheck disable=SC2086
+bad=$(cd "$scratch" && unbalanced $generated)
+if [ -n "$bad" ]; then
+  echo "$bad" | sed 's/^/unbalanced: /'; status=1
+fi
+if [ "$status" -eq 0 ]; then
+  echo "in sync: $(echo "$generated" | wc -l | tr -d ' ') files"
+fi
+exit "$status"

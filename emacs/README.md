@@ -308,6 +308,22 @@ become more important than automatically picking up parser updates.
 - `all-the-icons` was unused and has been removed; `nerd-icons` is the active
   icon package.
 
+## Changing the configuration
+
+Every `.el` file under `.emacs.d` is generated from `.emacs.d/emacs-init.org`;
+a change made to a generated file is lost the next time it is tangled. Edit
+the Org file, then run:
+
+```sh
+emacs/tangle           # write the generated files
+emacs/tangle --check   # write nothing; exit 1 if they differ from the Org source
+```
+
+Both modes also fail on unbalanced parentheses. `--check` prints one line per
+file (`differs:`, `missing:` or `unbalanced:`), which makes it usable as a
+pre-commit check. The script is excluded from `stow`, so it is not linked into
+the home directory.
+
 ## Editing and persistence choices
 
 - `custom-file` is a fixed path in the cache directory that is never loaded,
