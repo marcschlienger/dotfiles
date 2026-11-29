@@ -1,0 +1,49 @@
+#!/bin/sh
+# Read-only check that the configuration is worth driving.  Prints one line per
+# finding and exits 1 only for a problem that makes a run meaningless.
+
+set -eu
+
+repo=$(cd "$(dirname "$0")/../../../.." && pwd)
+emacs=${EMACS:-emacs}
+status=0
+
+version=$("$emacs" --version | sed -n '1s/^GNU Emacs //p')
+major=${version%%.*}
+if [ "$major" -ge 29 ]; then
+  echo "ok       Emacs $version (--init-directory needs 29 or newer)"
+else
+  echo "PROBLEM  Emacs $version is too old for --init-directory"; status=1
+fi
+
+if "$repo/emacs/tangle" --check >/dev/null 2>&1; then
+  echo "ok       generated files match emacs-init.org"
+else
+  echo "PROBLEM  generated files differ from emacs-init.org: run emacs/tangle --check"; status=1
+fi
+
+if [ -d "$repo/emacs/.emacs.d/elpa" ]; then
+  echo "ok       packages are installed"
+else
+  echo "PROBLEM  no installed packages: start the real configuration once, with network access"; status=1
+fi
+
+# Tools that individual features need; a missing one skips that feature.
+for tool in latexmk gopls; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    echo "ok       $tool found"
+  else
+    echo "missing  $tool: features that need it cannot be driven"
+  fi
+done
+if command -v kpsewhich >/dev/null 2>&1 && [ -n "$(kpsewhich msheet.cls 2>/dev/null)" ]; then
+  echo "ok       the msheet class is on the TeX search path"
+else
+  echo "missing  the msheet class: the org-latex-export feature cannot be driven"
+fi
+
+# The server that belongs to the user must not be the one being driven.
+if pgrep -f 'fg-daemon' >/dev/null 2>&1; then
+  echo "note     the user's own server is running: pid $(pgrep -f 'fg-daemon' | head -1); never address it"
+fi
+exit "$status"

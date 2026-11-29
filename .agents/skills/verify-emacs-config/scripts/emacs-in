@@ -1,0 +1,18 @@
+#!/bin/sh
+# Run Emacs on a staged copy of the configuration, with the cache directory
+# inside the copy.
+#
+#   emacs-in STAGE ARGS...
+#
+# The configuration keeps backups, auto-saves, the diary and custom.el in a
+# cache directory outside its own directory, chosen by XDG_CACHE_HOME.  Without
+# this wrapper a test run writes there, into the real one.
+# Set EMACS to use a binary other than `emacs'.
+
+set -eu
+
+stage=${1:?usage: emacs-in STAGE ARGS...}
+shift
+[ -f "$stage/.verify-emacs-config-stage" ] || { echo "not a staged copy: $stage" >&2; exit 1; }
+mkdir -p "$stage/cache"
+XDG_CACHE_HOME="$stage/cache" exec "${EMACS:-emacs}" --init-directory "$stage" "$@"

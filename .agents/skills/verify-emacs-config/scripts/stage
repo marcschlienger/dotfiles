@@ -1,0 +1,39 @@
+#!/bin/sh
+# Print the path of a scratch copy of the Emacs configuration that is safe to run.
+#
+#   stage          copy the working tree, uncommitted edits included
+#   stage REV      copy the files as they are in the Git revision REV
+#
+# The copy holds the generated .el files; packages, grammars and snippets are
+# linked from the real tree and only ever read.  Everything a run writes (history,
+# bookmarks, the Org id cache, saved places) goes into the copy, so the real
+# configuration directory and the running server are never touched.
+# Remove the copy with `unstage`.
+
+set -eu
+
+repo=$(cd "$(dirname "$0")/../../../.." && pwd)
+source_dir=$repo/emacs/.emacs.d
+stage=$(mktemp -d "${TMPDIR:-/tmp}/verify-emacs-config.XXXXXX")
+done_ok=
+# A copy that was not finished is removed, so a failure never hands back a
+# half-built directory or leaves one behind.
+trap '[ -n "$done_ok" ] || rm -rf -- "$stage"' EXIT
+
+touch "$stage/.verify-emacs-config-stage"
+if [ $# -ge 1 ]; then
+  # Through a file, not a pipe: a failing `git archive' must stop the script.
+  git -C "$repo" archive -o "$stage/.revision.tar" "$1" emacs/.emacs.d/early-init.el \
+    emacs/.emacs.d/init.el emacs/.emacs.d/init.d emacs/.emacs.d/lib.d
+  tar -x -C "$stage" --strip-components=2 -f "$stage/.revision.tar"
+  rm -f "$stage/.revision.tar"
+else
+  cp -R "$source_dir/early-init.el" "$source_dir/init.el" "$source_dir/init.d" "$source_dir/lib.d" "$stage/"
+fi
+for linked in elpa tree-sitter snippets; do
+  if [ -e "$source_dir/$linked" ]; then
+    ln -s "$source_dir/$linked" "$stage/$linked"
+  fi
+done
+done_ok=1
+echo "$stage"
