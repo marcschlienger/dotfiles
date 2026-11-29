@@ -142,6 +142,12 @@ def slug_ignores_case(text):
         f"{dn.slugify(text)!r} != {dn.slugify(text.lower())!r}"
 
 
+def slug_ignores_case_for_every_character():
+    """Exhaustive over single characters: every code point below U+30000."""
+    bad = [c for c in map(chr, range(0x20, 0x30000)) if dn.slugify(c) != dn.slugify(c.lower())]
+    assert not bad, f"{len(bad)} characters differ, for example {bad[0]!r}"
+
+
 def german_letters_are_spelled_out():
     """The README promises that these are spelled out, not stripped."""
     expected = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss",
@@ -162,7 +168,8 @@ def keywords_are_never_empty_and_clean(spec):
 
 PROPERTIES = [identifier_is_free_and_earliest, name_carries_its_identifier,
               front_matter_matches_the_name, slug_is_a_clean_file_name_part,
-              slug_is_stable, slug_ignores_case, german_letters_are_spelled_out,
+              slug_is_stable, slug_ignores_case, slug_ignores_case_for_every_character,
+              german_letters_are_spelled_out,
               keywords_are_never_empty_and_clean]
 
 

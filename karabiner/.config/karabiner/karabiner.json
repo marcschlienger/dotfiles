@@ -54,6 +54,102 @@
             ]
           },
           {
+            "description": "Left Control: one-shot Control, hold Control",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "left_control"
+                },
+                "to": [
+                  {
+                    "key_code": "left_control",
+                    "lazy": true
+                  }
+                ],
+                "to_if_alone": [
+                  {
+                    "sticky_modifier": {
+                      "left_control": "on"
+                    }
+                  }
+                ],
+                "to_delayed_action": {
+                  "to_if_invoked": [
+                    {
+                      "sticky_modifier": {
+                        "left_control": "off"
+                      }
+                    }
+                  ],
+                  "to_if_canceled": []
+                },
+                "parameters": {
+                  "basic.to_if_alone_timeout_milliseconds": 2000,
+                  "basic.to_delayed_action_delay_milliseconds": 2000
+                },
+                "conditions": [
+                  {
+                    "type": "device_if",
+                    "identifiers": [
+                      {
+                        "is_built_in_keyboard": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "Left Option: one-shot Meta (Option), hold Option",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "left_option"
+                },
+                "to": [
+                  {
+                    "key_code": "left_option",
+                    "lazy": true
+                  }
+                ],
+                "to_if_alone": [
+                  {
+                    "sticky_modifier": {
+                      "left_option": "on"
+                    }
+                  }
+                ],
+                "to_delayed_action": {
+                  "to_if_invoked": [
+                    {
+                      "sticky_modifier": {
+                        "left_option": "off"
+                      }
+                    }
+                  ],
+                  "to_if_canceled": []
+                },
+                "parameters": {
+                  "basic.to_if_alone_timeout_milliseconds": 2000,
+                  "basic.to_delayed_action_delay_milliseconds": 2000
+                },
+                "conditions": [
+                  {
+                    "type": "device_if",
+                    "identifiers": [
+                      {
+                        "is_built_in_keyboard": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "description": "Right Command: one-shot right Control, hold right Control",
             "manipulators": [
               {
