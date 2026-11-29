@@ -2375,8 +2375,16 @@ rooted at whatever directory it happens to sit in."
 
 (use-package cdlatex
   :ensure t
+  :init
+  (setq cdlatex-math-symbol-prefix "C-c 8")
   :hook ((LaTeX-mode . ms/cdlatex-latex-setup)
-         (org-mode   . turn-on-org-cdlatex)))
+         (org-mode   . turn-on-org-cdlatex))
+  :config
+  ;; Org has its own CDLaTeX map, so changing the CDLaTeX prefix alone
+  ;; leaves the backtick bound to the math-symbol menu in Org buffers.
+  (with-eval-after-load 'org
+    (keymap-unset org-cdlatex-mode-map "`")
+    (keymap-set org-cdlatex-mode-map "C-c 8" #'cdlatex-math-symbol)))
 
 ;; PDF Tools shows a PDF inside Emacs, with SyncTeX in both directions.
 ;; `pdf-loader-install' registers `pdf-view-mode' for .pdf files without
