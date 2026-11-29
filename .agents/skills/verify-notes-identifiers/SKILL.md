@@ -107,12 +107,12 @@ file); the check-then-write gap between `free_identifier` and the write in
 seen; everything else in `margin2org.py`, including the network calls and the
 Pandoc conversion.
 
-**Sync commit: `d59e624`**, the last commit that changed `denotefile.py`
+**Sync commit: `8a4f8eb`**, the last commit that changed `denotefile.py`
 before this check was written. To see whether the covered code has moved since,
 including edits that are not committed yet:
 
 ```sh
-git diff d59e624 -- notes/.local/bin/denotefile.py
+git diff 8a4f8eb -- notes/.local/bin/denotefile.py
 ```
 
 No output means the check still describes the code. If there is output, read
