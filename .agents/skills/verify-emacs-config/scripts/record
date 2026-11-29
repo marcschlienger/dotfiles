@@ -1,0 +1,14 @@
+#!/bin/sh
+# Evaluate an expression in a throwaway server, print the result, and append
+# the expression and its result to an evidence file.
+#
+#   record NAME FILE EXPR
+
+set -eu
+
+name=${1:?usage: record NAME FILE EXPR}
+file=${2:?usage: record NAME FILE EXPR}
+expr=${3:?usage: record NAME FILE EXPR}
+result=$("$(dirname "$0")/daemon" eval "$name" "$expr")
+printf '$ %s\n%s\n\n' "$expr" "$result" >>"$file"
+printf '%s\n' "$result"

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Remove a scratch copy made by `stage`.  Refuses any directory that `stage`
+# did not create, which it recognises by a marker file.
+
+set -eu
+
+stage=${1:?usage: unstage DIRECTORY}
+if [ ! -f "$stage/.verify-emacs-config-stage" ]; then
+  echo "not a directory made by stage: $stage" >&2
+  exit 1
+fi
+rm -rf -- "$stage"
+echo "removed $stage"

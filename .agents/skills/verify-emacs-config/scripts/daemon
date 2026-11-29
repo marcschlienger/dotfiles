@@ -1,0 +1,52 @@
+#!/bin/sh
+# Run a throwaway Emacs server on a staged copy of the configuration.
+#
+#   daemon start STAGE         start it, wait until it answers, print its name
+#   daemon eval NAME EXPR      evaluate EXPR in it and print the result
+#   daemon stop NAME           stop it without saving any state
+#
+# The name is unique to the run, so the real server is never addressed.
+# The server runs through emacs-in, so its cache directory is inside the copy.
+# Set EMACS to use a binary other than `emacs'.
+
+set -eu
+
+command=${1:?usage: daemon start STAGE | eval NAME EXPR | stop NAME}
+
+case "$command" in
+  start)
+    stage=${2:?usage: daemon start STAGE}
+    [ -f "$stage/.verify-emacs-config-stage" ] || { echo "not a staged copy: $stage" >&2; exit 1; }
+    name=verify-$$-$(date +%s)
+    "$(dirname "$0")/emacs-in" "$stage" --daemon="$name" >/dev/null 2>&1
+    waited=0
+    until emacsclient -s "$name" -e t >/dev/null 2>&1; do
+      waited=$((waited + 1))
+      [ "$waited" -le 120 ] || { echo "server $name did not answer" >&2; exit 1; }
+      sleep 0.5
+    done
+    emacsclient -s "$name" -e '(emacs-pid)' >"$stage/.daemon-pid"
+    echo "$name"
+    ;;
+  eval)
+    name=${2:?usage: daemon eval NAME EXPR}
+    emacsclient -s "$name" -e "${3:?usage: daemon eval NAME EXPR}"
+    ;;
+  stop)
+    name=${2:?usage: daemon stop NAME}
+    # Binding the hook to nil is what keeps a test server from saving
+    # its history, bookmarks and places over the real ones.
+    emacsclient -s "$name" -e '(let ((kill-emacs-hook nil)) (kill-emacs))' >/dev/null 2>&1 || true
+    waited=0
+    while emacsclient -s "$name" -e t >/dev/null 2>&1; do
+      waited=$((waited + 1))
+      [ "$waited" -le 40 ] || { echo "server $name is still running" >&2; exit 1; }
+      sleep 0.25
+    done
+    echo "stopped $name"
+    ;;
+  *)
+    echo "usage: daemon start STAGE | eval NAME EXPR | stop NAME" >&2
+    exit 2
+    ;;
+esac
