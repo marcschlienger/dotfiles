@@ -38,6 +38,9 @@ MUTANTS = [
      '.strip("-")\n    return', "\n    return"),
     ("does not spell out the sharp s",
      '"ß": "ss",', ""),
+    ("spells letters out before lowercasing, so some capitals are dropped",
+     '    text = text.lower()\n    for char, replacement in TRANSLITERATE.items():\n        text = text.replace(char, replacement)\n    text = unicodedata.normalize("NFKD", text)\n',
+     '    for char, replacement in TRANSLITERATE.items():\n        text = text.replace(char, replacement)\n    text = unicodedata.normalize("NFKD", text.lower())\n'),
 ]
 
 

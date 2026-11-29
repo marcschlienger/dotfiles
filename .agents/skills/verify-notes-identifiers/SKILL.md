@@ -21,35 +21,9 @@ shows each check failing on a broken copy of the code.
 | `slug_is_a_clean_file_name_part` | `slugify` returns only `a-z`, `0-9` and single inner hyphens, at most `SLUG_LIMIT` long, including for titles past the limit. | File names that sync clients or shells mishandle. |
 | `slug_is_stable` | Slugifying a slug changes nothing. | A title that keeps changing its name each time it passes through. |
 | `slug_ignores_case` | A title and its lowercase form give the same slug. | The same title names two different files, and `margin2org.py` compares slugs to decide whether a leading headline repeats the title, so a repeated title is kept. |
+| `slug_ignores_case_for_every_character` | The same, for every single character below U+30000, not a sample. | The same harm, for exactly the letters a sample is least likely to contain. |
 | `german_letters_are_spelled_out` | `ä ö ü ß` and their capitals become `ae oe ue ss`, as the notes README promises. | `Größe` becomes `groe`. |
 | `keywords_are_never_empty_and_clean` | `keywords_from` always yields at least one valid keyword. | A note with an empty or malformed `#+filetags:` line. |
-
-## Known finding: capital letters that are dropped
-
-`slug_ignores_case` fails, and the failure is a defect in the code, not in the
-check. `slugify` replaces the letters in `TRANSLITERATE` before it lowercases,
-and the table lists capitals only for `Ä Ö Ü`. Eight other characters are
-lowercased afterwards and then thrown away, where their lowercase forms are
-spelled out. Found by trying every code point below U+30000:
-
-| Character | Slug | Its lowercase form gives |
-| --- | --- | --- |
-| `Æ` | empty | `ae` |
-| `Ø` | empty | `oe` |
-| `Å` and the Ångström sign `Å` | `a` | `aa` |
-| `Þ` | empty | `th` |
-| `Ð` | empty | `d` |
-| `Œ` | empty | `oe` |
-| `ẞ` | empty | `ss` |
-
-A counterexample in the code's terms: `slugify("Øl")` returns `l` and
-`slugify("øl")` returns `oel`. A title such as `Ærlighed` is filed under
-`rlighed`.
-
-Until `slugify` changes, that one failing property is the expected baseline.
-Any other property failing is new. Do not weaken the property or the generator
-to make it pass; fix the code, or leave the failure and say so. When the code
-is fixed, the whole run passes, and this section is deleted in the same change.
 
 ## Tool and why
 
@@ -79,7 +53,7 @@ result. The check builds scratch directories and never touches the real notes
 directory or the code under test.
 
 To confirm that the check can still fail, run the mutation runner. It breaks a
-copy of `denotefile.py` in nine known ways and requires each to be caught:
+copy of `denotefile.py` in ten known ways and requires each to be caught:
 
 ```sh
 uv run --no-project --python 3.9 --with hypothesis==6.141.1 \
@@ -98,9 +72,9 @@ text.
   taken seconds near the requested one, up to 6 unrelated names and an optional
   `attachments/`. Titles are up to 60 characters of arbitrary text, plus
   titles of 12 to 40 short words that run past the 80-character limit.
-- The case test of `slugify` is exhaustive over single characters (every code
-  point below U+30000), run once when the finding was recorded; the generated
-  titles cover characters in combination.
+- `slug_ignores_case_for_every_character` is exhaustive over single characters
+  (every code point below U+30000); the generated titles cover characters in
+  combination.
 - Unicode behaviour belongs to the Python build. The same result was seen on
   Python 3.9 and 3.13; rerun on another interpreter before trusting it there.
 - The properties state what the README and the docstrings promise. If a change
@@ -122,7 +96,7 @@ text.
 
 | Code | Where | Checked by |
 | --- | --- | --- |
-| `slugify`, `TRANSLITERATE`, `SLUG_LIMIT` | `notes/.local/bin/denotefile.py` | the four slug properties, `german_letters_are_spelled_out` |
+| `slugify`, `TRANSLITERATE`, `SLUG_LIMIT` | `notes/.local/bin/denotefile.py` | the slug properties, `german_letters_are_spelled_out` |
 | `free_identifier`, `IDENTIFIER`, `STAMP` | same | `identifier_is_free_and_earliest`, `name_carries_its_identifier` |
 | `note_name`, `stamp_from_name`, `front_matter` | same | `name_carries_its_identifier`, `front_matter_matches_the_name` |
 | `keywords_from` | same | `keywords_are_never_empty_and_clean` |

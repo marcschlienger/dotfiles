@@ -16,7 +16,6 @@ from pathlib import Path
 # turns "für" into "fr" and "Größe" into "Groe".
 TRANSLITERATE = {
     "ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss",
-    "Ä": "ae", "Ö": "oe", "Ü": "ue",
     "æ": "ae", "ø": "oe", "å": "aa", "œ": "oe", "þ": "th", "ð": "d",
 }
 
@@ -29,10 +28,15 @@ SLUG_LIMIT = 80
 
 
 def slugify(text, limit=SLUG_LIMIT):
-    """Reduce text to the lowercase hyphenated form Denote uses in file names."""
+    """Reduce text to the lowercase hyphenated form Denote uses in file names.
+
+    The text is lowercased before it is spelled out, so a capital gives the same
+    slug as its lowercase form; the table lists lowercase letters only.
+    """
+    text = text.lower()
     for char, replacement in TRANSLITERATE.items():
         text = text.replace(char, replacement)
-    text = unicodedata.normalize("NFKD", text.lower())
+    text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c))
     slug = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
     return slug[:limit].rstrip("-")
