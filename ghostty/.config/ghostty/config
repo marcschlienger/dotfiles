@@ -1,4 +1,3 @@
-# Ghostty config translated from ~/.config/kitty/kitty.conf
 # Needs Ghostty 1.4 or newer (scrollback-limit-lines, window-padding-balance = equal).
 
 # --- Theme: follows macOS light/dark mode -----------------------------------
@@ -7,37 +6,35 @@ theme = light:ef-maris-light,dark:ef-maris-dark
 # --- Font -------------------------------------------------------------------
 font-family = "FiraCode Nerd Font Mono"
 font-size = 14
-# disable_ligatures never: keep ligatures joined under the cursor too
+# Keep ligatures joined under the cursor too
 font-shaping-break = no-cursor
 
 # --- Cursor -----------------------------------------------------------------
 cursor-style = block
 cursor-style-blink = true
-# kitty.conf asks for a red cursor, but kitty's *-theme.auto.conf files override
-# it, so the theme's cursor color is used here too. For red, uncomment:
+# The cursor color comes from the theme. For a red cursor, uncomment:
 # cursor-color = #ff0000
 # cursor-text = #ffffff
-# cursor_trail, cursor_trail_decay and cursor_trail_start_threshold
+# Trail behind cursor jumps of more than two cells
 custom-shader = shaders/cursor_trail.glsl
 
 # --- Scrollback -------------------------------------------------------------
 scrollback-limit-lines = 10000
 
 # --- Mouse and clipboard ----------------------------------------------------
-# Hides while typing; kitty hid it after 3 idle seconds
 mouse-hide-while-typing = true
 # On macOS, true means the system clipboard: Ghostty has no private selection
 # buffer there, so selecting replaces the clipboard contents.
 copy-on-select = true
 keybind = super+shift+v=paste_from_selection
-# On macOS, kitty's middle click pastes the normal clipboard
+# macOS has no primary selection, so middle click pastes the clipboard
 middle-click-action = clipboard-paste
 
 # --- Window -----------------------------------------------------------------
 window-width = 110
 window-height = 32
 window-save-state = never
-# window_margin_width 3 + window_padding_width 5
+# Space between the window edge and the text, in points
 window-padding-x = 8
 window-padding-y = 8
 window-padding-balance = equal
@@ -46,10 +43,10 @@ window-padding-balance = equal
 macos-option-as-alt = left
 quit-after-last-window-closed = true
 
-# --- kitty's default shortcuts ----------------------------------------------
-# Not in your kitty.conf; these are kitty defaults that Ghostty lacks or uses
-# differently. Delete this block to get Ghostty's own shortcuts.
-# Splits (kitty "windows")
+# --- Shortcuts --------------------------------------------------------------
+# These replace some Ghostty defaults, such as Cmd+Enter (fullscreen) and
+# Cmd+Shift+D (split down). Delete this block to get Ghostty's own shortcuts.
+# Splits
 keybind = super+enter=new_split:auto
 keybind = ctrl+shift+enter=new_split:auto
 keybind = super+shift+d=close_surface

@@ -1,8 +1,8 @@
-// Cursor trail modelled on kitty's cursor_trail: each corner of the cursor
-// eases to its new position, leading corners faster than trailing ones.
-const float DECAY_FAST = 0.1; // cursor_trail_decay, first value (seconds)
-const float DECAY_SLOW = 0.4; // cursor_trail_decay, second value (seconds)
-const float THRESHOLD  = 2.0; // cursor_trail_start_threshold (cells)
+// Cursor trail: each corner of the cursor eases to its new position, leading
+// corners faster than trailing ones.
+const float DECAY_FAST = 0.1; // decay of the leading corners (seconds)
+const float DECAY_SLOW = 0.4; // decay of the trailing corners (seconds)
+const float THRESHOLD  = 2.0; // shortest jump that draws a trail (cells)
 
 // Signed distance to a quad (negative inside)
 float sdQuad(vec2 p, vec2 v[4]) {
