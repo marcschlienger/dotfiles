@@ -1,0 +1,24 @@
+# Ef Maris Dark palette by Protesilaos Stavrou, converted from kitty
+foreground = #eaedef
+background = #131c2b
+selection-foreground = #eaedef
+selection-background = #183c65
+cursor-color = #8fdfff
+cursor-text = #131c2b
+split-divider-color = #595a63
+palette = 0=#131c2b
+palette = 1=#ff6f6f
+palette = 2=#41bf4f
+palette = 3=#d0d24f
+palette = 4=#57b0ff
+palette = 5=#f59acf
+palette = 6=#2fd0db
+palette = 7=#969faf
+palette = 8=#4a5664
+palette = 9=#ff7a5f
+palette = 10=#30c489
+palette = 11=#f0c060
+palette = 12=#12b4ff
+palette = 13=#cf90ff
+palette = 14=#65d5a8
+palette = 15=#eaedef
