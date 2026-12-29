@@ -124,6 +124,15 @@
   :ensure t
   :demand t)
 
+;; Not on any package archive; the theme files live in the repository's
+;; emacs/ directory.  The repository publishes no releases, and the default
+;; release lookup fails on it, so follow the branch head.
+(use-package warm-burnout
+  :vc (:url "https://github.com/felipefdl/warm-burnout"
+       :lisp-dir "emacs"
+       :rev :newest)
+  :demand t)
+
 (defconst ms/theme-families
   '((ef-maris
      :label "Ef Maris"
@@ -140,7 +149,11 @@
     (solarized
      :label "Solarized"
      :light solarized-light
-     :dark solarized-dark))
+     :dark solarized-dark)
+    (warm-burnout
+     :label "Warm Burnout"
+     :light warm-burnout-light
+     :dark warm-burnout-dark))
   "Theme families available to Emacs.")
 
 (defconst ms/theme-family-state-file

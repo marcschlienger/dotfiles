@@ -101,7 +101,8 @@ is still required to compile PDFs.
 
 Ef Maris is the default. Ef Maris, Modus Tinted, Catppuccin Latte/Macchiato,
 and Solarized light/dark pairs are installed for Emacs, Kitty, Neovim, and
-Zathura. Each application owns its theme selection. The optional
+Zathura. Warm Burnout light/dark is installed for Emacs only, from its Git
+repository. Each application owns its theme selection. The optional
 `wayland-theme` command synchronizes Kitty with Sway, Waybar, Mako, Fuzzel,
 and Swaylock without coupling any of those applications to Emacs or Neovim.
 
